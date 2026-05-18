@@ -56,6 +56,8 @@ Thumbs.db
 *.tmp
 *.temp
 
-# ROS bag files (too large for GitHub; use Git LFS or host separately)
+# ROS bag files (too large for GitHub; keep locally or use Git LFS)
 *.bag
+**/*.bag
+**/rosbags/
 test_bags/
