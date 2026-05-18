@@ -1,0 +1,29 @@
+mavic2_schema:
+  flight_number: "M2P-001"
+  pilot: "Aisha Malik"
+  date: "2025-08-31"
+  location: "South Meadow, Bonn"
+  takeoff_time: "14:12:00"
+
+  mission:
+    mission_planner_mission_or_manual: "Planned mission lawnmower grid, 100 m AGL"
+    mission_planner: "DJI Pilot 2"
+    laptop_with_mission_plan: "Surface Laptop 5, plan_mavic2_v1.json"
+
+  plan:
+    flight_altitude: 100
+    forward_overlap: 75
+    side_overlap: 70
+    stop_and_go: false
+    flight_velocity: 8.0
+    flight_path_type: "Lawn mower"
+
+  data_captured:
+    camera_wide_sd_video: true
+    camera_wide_sd_images: true
+    orientation: "Forward"   # Forward | Down | "45"
+
+  environment:
+    weather: "Clear sky, 24 C, wind 2 m/s NW"
+    other_data_collected: "GCP markers photographed; battery logs stored"
+    notes: "Standard RGB mapping with Hasselblad L1D-20c; no anomalies."

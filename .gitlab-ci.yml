@@ -1,0 +1,11 @@
+pytest:
+  stage: test
+  image: python:3.10
+  tags:
+    - jdTrsu49 
+  before_script:
+    - pip install -r requirements.txt
+    - pip install pytest-cov
+  script:
+    - pytest tests/ --tb=short --maxfail=5
+  allow_failure: true  # Allow pipeline to pass even if some tests fail

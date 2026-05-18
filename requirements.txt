@@ -1,0 +1,15 @@
+# Core dependencies
+Pillow>=9.0.0
+tifffile>=2022.5.4
+rosbag>=1.15.0
+PyYAML>=6.0
+exifread>=2.3.0
+
+# External system dependencies (install separately)
+# ffmpeg (for ffprobe) - install via system package manager:
+# Ubuntu/Debian: sudo apt install ffmpeg
+# macOS: brew install ffmpeg
+# Windows: Download from https://ffmpeg.org/download.html
+
+# ROS 1 (for rosbag processing) - install via ROS installation:
+# Follow instructions at http://wiki.ros.org/ROS/Installation

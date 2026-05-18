@@ -1,0 +1,33 @@
+seeding_uas_schema:
+  flight_number: "SUAS-001"
+  pilot: "Imran Qureshi"
+  date: "2025-08-31"
+  location: "Restoration Plot A, Karimabad Valley"
+  takeoff_time: "10:05:00"
+
+  mission:
+    mission_planner_mission_or_manual: "Planned mission, grid over seeding zone"
+    mission_planner: "UGCS"
+    laptop_with_mission_plan: "ThinkPad T14, seeding_plan_v1.json"
+
+  plan:
+    flight_altitude: 30
+    forward_overlap: 70
+    side_overlap: 60
+    stop_and_go: true
+    flight_velocity: 4.0
+    mission_type: "Aerial seeding"
+    flight_altitude_sensor: "Barometer + LiDAR"
+    flight_mode_during_data_collection: "Auto"
+
+  data_captured:
+    basler_parameter_file: "basler_config_v3.json"
+    matrix_vision_parameter_file: "mv_params_v2.xml"
+    imu_present: true
+    range_finder_present: true
+
+  environment:
+    weather: "Partly cloudy; 18 C; wind 3 m/s NE"
+    number_of_seed_capsules_propelled: 1200
+    other_data_collected: "Seeding rate logs; hopper weight before/after"
+    notes: "Uniform spread achieved; one brief hover for rate check."

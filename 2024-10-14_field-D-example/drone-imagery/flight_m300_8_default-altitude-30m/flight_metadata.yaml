@@ -1,0 +1,55 @@
+muas_flight_schema:
+  flight_number: "MUAS-001"
+  pilot: "Rahim Khan"
+  date: "2025-08-31"
+  location: "North Plot, Karimabad Valley"
+  takeoff_time: "09:02:00"
+
+  mission:
+    mission_planner_mission_or_manual: "Planned mission (lawnmower grid, 80 m AGL)"
+    mission_planner: "UGCS"
+    laptop_with_mission_plan: "Dell XPS 15, plan_v1.2.json"
+
+  plan:
+    flight_altitude: 80
+    forward_overlap: 75
+    side_overlap: 70
+    flight_velocity: 6.0
+    stop_and_go: false
+    flight_turn_type: "Standard"
+    flight_path_type: "Lawn mower"
+
+  data_captured:
+    camera: true
+    sd_video: true
+    sd_images: true
+
+    h20t_wide_sd_video: true
+    h20t_wide_sd_images: true
+    h20t_wide_ros: false
+    h20t_thermal_sd_video: false
+    h20t_thermal_sd_images: true
+    h20t_thermal_ros: false
+    h20t_zoom_sd_video: false
+    h20t_zoom_sd_images: false
+    h20t_zoom_ros: false
+    orientation_mode: "nadir"   # forward | nadir | oblique
+
+    sequoia_rgb_sd: true
+    sequoia_rgb_ros: false
+    sequoia_multispec_sd: true
+    sequoia_multispec_ros: true
+    sequoia_cal_before: true
+    sequoia_cal_after: true
+    sequoia_position: "belly"   # lidar | belly | gimbal | other
+
+    lidar_present: true
+    lidar_orientation: "horizontal"   # horizontal | vertical
+    imu_present: true
+    imu_calibrated: true
+
+  environment:
+    weather: "Clear sky; wind 3 m/s NE; 21 C"
+    other_data_collected: "GCP coordinates; soil moisture logs"
+
+  notes: "Baseline MUAS survey for North Plot; all systems nominal."
