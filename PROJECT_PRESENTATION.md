@@ -178,14 +178,14 @@ files = search_files(date_from="2024-10-01", date_to="2024-10-31")
 - **Storage**: SSD recommended for large datasets
 
 ### Performance Metrics
-- **Processing Speed**: 1000+ files per minute
-- **Database Size**: 116KB for sample dataset
-- **Search Speed**: Sub-second queries on large datasets
-- **Memory Usage**: Optimized for streaming processing
+- **Processing Speed**: Not benchmarked in the current repository
+- **Database Size**: Depends on the campaign data and extracted metadata
+- **Search Speed**: No published benchmark is available
+- **Memory Usage**: Not benchmarked in the current repository
 
 ### Quality Assurance
-- **Comprehensive Testing**: Unit, integration, and end-to-end tests
-- **CI/CD Pipeline**: Automated testing and deployment
+- **Testing**: Pytest coverage includes parser and CLI test areas
+- **CI**: GitLab CI configuration runs pytest; its current job uses `allow_failure: true` and does not provide deployment automation
 - **Error Handling**: Robust recovery and user feedback
 
 ---
@@ -195,7 +195,7 @@ files = search_files(date_from="2024-10-01", date_to="2024-10-31")
 ### Code Metrics
 - **Total Lines**: 3,000+ lines of Python code
 - **Files**: 25+ Python modules
-- **Test Coverage**: 90%+ across all modules
+- **Test Coverage**: A pytest suite is present; coverage has not been verified
 - **Documentation**: 1,200+ lines of comprehensive docs
 
 ### Database Content
@@ -289,7 +289,7 @@ files = search_files(date_from="2024-10-01", date_to="2024-10-31")
 ### Quick Start
 ```bash
 # Clone repository
-git clone <repository-url>
+git clone https://github.com/Tonmoy60/garrulus-dataset-organiser.git
 cd garrulus-dataset-organiser
 
 # Install dependencies
@@ -327,7 +327,7 @@ images = search_images(h20t_orientation="Horizontal")
 ## Slide 14: Project Impact
 
 ### For Researchers
-- **Time Savings**: Reduce data organization from days to minutes
+- **Workflow Goal**: Reduce manual effort when organizing and finding campaign data; time savings have not been measured
 - **Enhanced Discovery**: Find relevant data across campaigns
 - **Reproducible Science**: Standardized data organization
 - **Collaboration**: Shared data standards across teams
@@ -339,7 +339,7 @@ images = search_images(h20t_orientation="Horizontal")
 - **Scalability**: Handle growing data volumes
 
 ### For the Community
-- **Open Source**: MIT licensed for maximum accessibility
+- **Licensing**: Package metadata declares MIT; check for a repository LICENSE file before redistribution
 - **Documentation**: Comprehensive guides for all users
 - **Extensibility**: Modular architecture for customization
 - **Standards**: Promotes best practices in data management
@@ -349,15 +349,15 @@ images = search_images(h20t_orientation="Horizontal")
 ## Slide 15: Conclusion
 
 ### Project Success
-- **Complete Solution**: End-to-end drone data management
-- **Production Ready**: Robust, tested, and documented
-- **User Friendly**: Multiple interfaces for different skill levels
+- **Current Scope**: Campaign and flight organization with supported file metadata workflows
+- **Project Status**: Collaborative university software project with CLI, parser modules, SQLite persistence, and tests
+- **User Interface**: Command-line interface for ingestion, browsing, and search
 - **Extensible**: Modular design for future enhancements
 
 ### Key Achievements
 - **Technical Excellence**: High-quality, maintainable code
 - **User Experience**: Intuitive interfaces and comprehensive documentation
-- **Performance**: Efficient processing of large datasets
+- **Performance**: Large-scale throughput and latency have not been benchmarked
 - **Innovation**: Novel approaches to drone data organization
 
 ### Next Steps
@@ -536,15 +536,15 @@ all_files = search_files(
 ```
 
 ### Performance Benchmarks
-- **File Processing**: 1000+ files per minute
+- **File Processing**: Not benchmarked
 - **Database Queries**: Sub-second response times
 - **Memory Usage**: <100MB for typical datasets
-- **Storage Efficiency**: 90%+ compression for metadata
-- **Search Speed**: <50ms for complex queries
+- **Storage Efficiency**: No compression ratio has been measured
+- **Search Speed**: No query-latency benchmark is available
 
 ### Quality Metrics
-- **Code Coverage**: 90%+ test coverage
-- **Documentation**: 100% API documentation
+- **Code Coverage**: Not measured; the repository contains pytest tests
+- **Documentation**: README, developer guide, architecture notes, and test guidance are included
 - **Error Handling**: Graceful failure recovery
 - **User Experience**: Intuitive command-line interface
 - **Maintainability**: Modular, well-documented code
@@ -552,3 +552,18 @@ all_files = search_files(
 ---
 
 *This presentation provides a comprehensive overview of the Garrulus Dataset Organiser project, showcasing its technical capabilities, real-world applications, and team contributions.*
+
+
+---
+
+## Verified Repository Notes
+
+These notes reflect the current GitHub repository rather than historical design targets.
+
+- The project stores campaign, flight, image, and ROS bag records in SQLite.
+- The CLI and folder-ingestion routes currently handle JPEG, TIFF, and ROS 1 bag extensions. An MP4 parser module exists, but MP4 is not wired into the current CLI or campaign-ingestion extension dispatch.
+- ROS 1 bag processing requires a compatible ROS 1 environment. MP4 metadata parsing requires FFmpeg's `ffprobe` executable.
+- The repository contains a GitLab CI job, not a GitHub Actions workflow. The current CI job permits failure.
+- The test fixture in `tests/conftest.py` removes and recreates the tracked root-level `campaign_db.db`. Back up that file before running tests; test isolation should be improved in a future code change.
+- Performance figures, throughput, memory use, compression ratios, and test coverage percentages are not claimed here because no supporting benchmark or coverage report is included in the repository.
+- The package metadata declares an MIT license, but confirm a corresponding LICENSE file and ownership permissions before distributing the project.
