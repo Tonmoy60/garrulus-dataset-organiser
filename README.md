@@ -164,7 +164,7 @@ python -m pytest tests/parsers/
 python -m pytest tests/cli/
 ```
 
-**Database safety warning:** `tests/conftest.py` defines a `clean_test_db` fixture that deletes and recreates the root-level `campaign_db.db`. That database is tracked in this repository, and the CLI tests use this fixture. Back up the database before running those tests; the safer long-term fix is to move test databases to temporary paths.
+**Test database isolation:** the `clean_test_db` fixture now changes into a pytest temporary directory before initializing `CampaignDB`. CLI subprocess tests inherit that working directory, so their database operations stay outside the tracked root-level `campaign_db.db`. The sample database remains a tracked project file; do not use it as a disposable test database.
 
 Some CLI tests refer to a `test_files/` directory and skip when their sample files are absent. No test pass count or coverage percentage is claimed here.
 
