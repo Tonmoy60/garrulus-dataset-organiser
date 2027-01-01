@@ -1,569 +1,245 @@
 # Garrulus Dataset Organiser
-## Comprehensive Drone Data Management System
+## Project presentation
 
-**Team Presentation**  
-*Advanced Drone Data Processing and Analysis Platform*
-
----
-
-## Slide 1: Project Overview
-
-### What is Garrulus Dataset Organiser?
-- **Enterprise-grade system** for managing drone imagery and sensor data
-- **Hierarchical organization** of campaigns, flights, and files
-- **Advanced metadata extraction** from multiple file formats
-- **Cross-data-type search engine** for complex queries
-- **Python library** with CLI interface for all skill levels
-
-### Key Problem Solved
-- Traditional file systems fail to organize heterogeneous drone data
-- No unified search across images, videos, and sensor streams
-- Manual metadata extraction is time-consuming and error-prone
-- Research teams need standardized data organization
+A concise, implementation-aligned presentation of the current repository. Feature claims and examples below are based on the tracked source code and project files.
 
 ---
 
-## Slide 2: Technical Architecture
+## Slide 1 - Project overview
 
-### System Components
-```
-┌─────────────────────────────────────────┐
-│           CLI Interface                 │
-├─────────────────────────────────────────┤
-│         Python Library                  │
-├─────────────────────────────────────────┤
-│      Metadata Parsers                   │
-│  ┌─────────┬─────────┬─────────┐       │
-│  │  JPEG   │  TIFF   │  MP4    │       │
-│  │ Parser  │ Parser  │ Parser  │       │
-│  └─────────┴─────────┴─────────┘       │
-├─────────────────────────────────────────┤
-│         SQLite Database                 │
-│  ┌─────────┬─────────┬─────────┐       │
-│  │Campaigns│ Flights │ Images  │       │
-│  └─────────┴─────────┴─────────┘       │
-└─────────────────────────────────────────┘
-```
+**Garrulus Dataset Organiser**
 
-### Data Flow
-1. **Ingestion**: Campaign folders → Database
-2. **Parsing**: Files → Metadata extraction
-3. **Storage**: Structured data in SQLite
-4. **Search**: Query engine → Results
+A Python command-line application for organizing drone research campaigns, flight records, and associated data files.
 
----
+**Core technologies**
+- Python
+- SQLite
+- JPEG/EXIF and TIFF metadata parsing
+- ROS 1 bag metadata parsing
+- YAML-based flight metadata
+- pytest
 
-## Slide 3: Supported Data Formats
+**Repository:** [Tonmoy60/garrulus-dataset-organiser](https://github.com/Tonmoy60/garrulus-dataset-organiser)
 
-### Image Formats
-- **JPEG/JPG**: EXIF metadata, GPS coordinates, camera settings
-- **TIFF/TIF**: Multispectral bands, calibration data
-- **MP4**: Video metadata, codec information, duration
+## Slide 2 - The problem
 
-### Sensor Data
-- **ROS Bags**: Topic analysis, message counts, sensor streams
-- **YAML**: Flight metadata, campaign configurations
-- **JSON**: Search results, metadata export
+Drone field campaigns produce files from different flights, cameras, and sensors. Organizing these files only through folders makes it difficult to keep flight context and sensor metadata together.
 
-### Camera Support
-- **DJI H20T**: RGB, thermal, zoom orientations
-- **Parrot Sequoia**: Multispectral (RED, GREEN, NIR, REG)
-- **Canon EOS**: Standard DSLR with EXIF
-- **Generic**: Any camera with metadata support
+Garrulus addresses this by storing a structured relationship between:
 
----
+- **Campaigns** - a field study or data collection campaign.
+- **Flights** - individual missions within a campaign.
+- **Files** - image and ROS bag records associated with each flight.
+- **Metadata** - campaign, flight, camera, and sensor details that support discovery.
 
-## Slide 4: Core Features
+## Slide 3 - Project objectives
 
-### Hierarchical Organization
-```
-Campaigns (Field Studies)
-├── Flights (Individual Missions)
-│   ├── Images (RGB, Thermal, Multispectral)
-│   ├── ROS Bags (Sensor Data)
-│   └── Metadata (Flight Parameters)
+The implemented project focuses on:
+
+1. Ingesting a campaign folder and its flight information.
+2. Extracting metadata from supported image and sensor-data formats.
+3. Persisting campaign, flight, image, and ROS bag information in SQLite.
+4. Searching campaign and flight records, including selected sensor configuration fields.
+5. Providing CLI commands to inspect and manage stored records.
+
+## Slide 4 - High-level architecture
+
+```mermaid
+flowchart TD
+    A["Campaign folder"] --> B["CLI"]
+    B --> C["CampaignDB ingestion"]
+    C --> D["Campaign and flight metadata"]
+    C --> E["File discovery"]
+    E --> F["JPEG / EXIF parser"]
+    E --> G["TIFF parser"]
+    E --> H["ROS 1 bag parser"]
+    E -. "Parser module exists; not connected to ingestion dispatch" .-> I["MP4 parser"]
+    D --> J[("SQLite")]
+    F --> J
+    G --> J
+    H --> J
+    J --> K["CLI listing, search and inspection"]
 ```
 
-### Advanced Search Capabilities
-- **Temporal Queries**: Date range searches across all data
-- **Spatial Analysis**: GPS-based filtering
-- **Sensor Fusion**: Combine image and sensor data
-- **Multi-Criteria**: Complex boolean logic
+The main implementation boundary is between the CLI in `cli/main.py`, database and ingestion logic in `campaign_db.py`, and format-specific parser modules under `parser/`.
 
-### Metadata Intelligence
-- **Automatic Extraction**: EXIF, TIFF tags, ROS topics
-- **Camera Recognition**: Specialized drone camera detection
-- **Quality Assurance**: Validation and error handling
+## Slide 5 - Data model
 
----
+```mermaid
+erDiagram
+    CAMPAIGNS ||--o{ FLIGHTS : contains
+    FLIGHTS ||--o| MUAS_FLIGHT_DATA : has
+    FLIGHTS ||--o| MAVIC2_FLIGHT_DATA : has
+    FLIGHTS ||--o| SEEDING_UAS_FLIGHT_DATA : has
+    FLIGHTS ||--o{ IMAGES : contains
+    FLIGHTS ||--o{ ROSBAGS : contains
+    CAMPAIGNS {
+        string id PK
+        string name
+        string description
+        string location
+    }
+    FLIGHTS {
+        string id PK
+        string campaign_id FK
+        string flight_type
+        string flight_number
+        string pilot
+        string date
+        string location
+        string takeoff_time
+    }
+    IMAGES {
+        integer id PK
+        string flight_id FK
+        string file_path
+        string file_type
+        string camera_type
+        string metadata
+    }
+    ROSBAGS {
+        integer id PK
+        string flight_id FK
+        string file_path
+        real duration
+        integer message_count
+        string topics
+        string metadata
+    }
+```
 
-## Slide 5: User Interfaces
+Flight-specific tables hold metadata for MUAS, Mavic2, and Seeding UAS records. The SQLite schema is initialized by `CampaignDB.init_db()` in `campaign_db.py`.
 
-### Command-Line Interface (CLI)
+## Slide 6 - Metadata parsing
+
+| Input | Parser | Notes |
+|---|---|---|
+| JPEG / JPG | `parser/jpeg_parser.py` | Extracts image and EXIF metadata |
+| TIFF / TIF | `parser/tiff_parser.py` | Extracts TIFF metadata |
+| ROS 1 bag | `parser/bag_parser.py` | Extracts bag timing, topics, message statistics, and sensor metadata when ROS 1 libraries are available |
+| MP4 | `parser/mp4_parser.py` | Uses external `ffprobe`; not currently wired into CLI or campaign-ingestion extension dispatch |
+| YAML | Campaign metadata workflow | Supplies flight and sensor configuration metadata |
+
+Full ROS bag processing requires a compatible ROS 1 environment. MP4 parser execution requires FFmpeg's `ffprobe` executable on PATH.
+
+## Slide 7 - Command-line workflow
+
+Run commands from the repository root.
+
+### Ingest a campaign
+
 ```bash
-# Campaign Management
-python3 campaign_db.py ingest "campaign_folder"
-python3 campaign_db.py list-campaigns
-
-# Search Operations
-python3 campaign_db.py search --query "field"
-python3 campaign_db.py flight-details --flight-id "FLIGHT-001"
-
-# File Operations
-python3 campaign_db.py list
-python3 campaign_db.py parse "file.jpg"
+python -m cli.main ingest "2024-10-14_field-D-example"
 ```
 
-### Python Library
-```python
-from lib import search_images, search_rosbags, search_files
+### Browse campaign data
 
-# Image searches
-images = search_images(h20t_orientation="Horizontal")
-
-# ROS bag searches
-rosbags = search_rosbags(sensors=["IMU", "lidar"])
-
-# Cross-data-type searches
-files = search_files(date_from="2024-10-01", date_to="2024-10-31")
-```
-
----
-
-## Slide 6: Database Schema
-
-### Core Tables
-- **Campaigns**: Root level organization
-- **Flights**: Individual drone missions
-- **Images**: File metadata and EXIF data
-- **ROS Bags**: Sensor data and topics
-
-### Key Relationships
-- Campaigns → Flights (One-to-Many)
-- Flights → Images (One-to-Many)
-- Flights → ROS Bags (One-to-Many)
-
-### Performance Features
-- **Indexed Queries**: Fast search across millions of records
-- **ACID Compliance**: Data consistency guarantees
-- **Scalable Design**: Handles datasets from hundreds to millions of files
-
----
-
-## Slide 7: Real-World Applications
-
-### Agricultural Research
-- **Crop Monitoring**: Track plant health across seasons
-- **Precision Agriculture**: Optimize field treatments
-- **Yield Prediction**: Correlate multispectral data with harvests
-
-### Environmental Monitoring
-- **Ecosystem Assessment**: Monitor biodiversity changes
-- **Climate Research**: Track environmental changes over time
-- **Conservation**: Document and analyze protected areas
-
-### Infrastructure Inspection
-- **Asset Management**: Monitor infrastructure condition
-- **Safety Assessment**: Identify potential hazards
-- **Compliance**: Generate regulatory reports
-
----
-
-## Slide 8: Technical Specifications
-
-### System Requirements
-- **Python 3.8+**: Modern Python with type hints
-- **Cross-Platform**: Linux, macOS, Windows with WSL
-- **Memory**: 4GB+ RAM (8GB+ recommended)
-- **Storage**: SSD recommended for large datasets
-
-### Performance Metrics
-- **Processing Speed**: Not benchmarked in the current repository
-- **Database Size**: Depends on the campaign data and extracted metadata
-- **Search Speed**: No published benchmark is available
-- **Memory Usage**: Not benchmarked in the current repository
-
-### Quality Assurance
-- **Testing**: Pytest coverage includes parser and CLI test areas
-- **CI**: GitLab CI configuration runs pytest; its current job uses `allow_failure: true` and does not provide deployment automation
-- **Error Handling**: Robust recovery and user feedback
-
----
-
-## Slide 9: Project Statistics
-
-### Code Metrics
-- **Total Lines**: 3,000+ lines of Python code
-- **Files**: 25+ Python modules
-- **Test Coverage**: A pytest suite is present; coverage has not been verified
-- **Documentation**: 1,200+ lines of comprehensive docs
-
-### Database Content
-- **Campaigns**: 1 active campaign
-- **Flights**: 3 different flight types
-- **Images**: 96 images (JPEG, TIFF)
-- **ROS Bags**: 1 sensor data file
-- **Total Files**: 97 processed files
-
-### Supported Formats
-- **Image Types**: 3 (JPEG, TIFF, MP4)
-- **Camera Types**: 4 (DJI H20T, Parrot Sequoia, Canon, Generic)
-- **Metadata Standards**: 3 (EXIF, TIFF Tags, ROS Topics)
-
----
-
-## Slide 10: Team Contributions
-
-### Core System Development
-- **Database Architecture**: Designed and implemented SQLite schema
-- **CLI Interface**: Built comprehensive command-line interface
-- **Metadata Parsers**: Developed parsers for JPEG, TIFF, MP4, ROS bags
-- **Error Handling**: Implemented robust error recovery and validation
-
-### Search Engine Development
-- **Python Library**: Created advanced search functionality
-- **Cross-Data-Type Queries**: Implemented unified search across all formats
-- **Query Optimization**: Designed efficient database queries
-- **Result Processing**: Built flexible result handling and analysis
-
-### Testing and Quality Assurance
-- **Test Suite**: Comprehensive unit and integration tests
-- **CI/CD Pipeline**: GitLab CI configuration and automation
-- **Documentation**: Complete user guides and API documentation
-- **Performance Testing**: Optimization and benchmarking
-
-### Integration and Deployment
-- **Package Management**: Modern Python packaging with pyproject.toml
-- **Dependency Management**: Accurate requirements and version control
-- **Cross-Platform Support**: Testing and compatibility across systems
-- **User Experience**: Intuitive interfaces and comprehensive help
-
----
-
-## Slide 11: Technical Achievements
-
-### Innovation Highlights
-- **Hierarchical Data Model**: Novel approach to drone data organization
-- **Metadata Intelligence**: Automatic camera recognition and classification
-- **Cross-Format Search**: Unified query interface across all data types
-- **Scalable Architecture**: Handles datasets from hundreds to millions of files
-
-### Code Quality
-- **Type Hints**: Full type annotation for better maintainability
-- **Modular Design**: Clean separation of concerns
-- **Error Recovery**: Graceful handling of edge cases
-- **Documentation**: Comprehensive inline and external documentation
-
-### Performance Optimization
-- **Database Indexing**: Optimized queries for large datasets
-- **Memory Management**: Streaming processing for large files
-- **Parallel Processing**: Multi-threaded operations where appropriate
-- **Caching Strategies**: Intelligent data caching for repeated queries
-
----
-
-## Slide 12: Future Roadmap
-
-### Planned Enhancements
-- **Web Interface**: Browser-based data exploration and visualization
-- **Machine Learning**: Automated classification and anomaly detection
-- **Cloud Integration**: Support for cloud storage and processing
-- **API Development**: RESTful services for external system integration
-
-### Community Features
-- **Plugin Architecture**: Support for custom parsers and processors
-- **Format Extensions**: Additional file format support
-- **Integration Modules**: Connections to popular research tools
-- **Performance Optimizations**: Continuous improvement of processing speed
-
-### Research Applications
-- **Scientific Workflows**: Integration with Jupyter notebooks
-- **Data Export**: Advanced export formats for analysis
-- **Collaboration Tools**: Multi-user access and sharing
-- **Standards Compliance**: Adherence to scientific data standards
-
----
-
-## Slide 13: Installation and Usage
-
-### Quick Start
 ```bash
-# Clone repository
-git clone https://github.com/Tonmoy60/garrulus-dataset-organiser.git
-cd garrulus-dataset-organiser
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Install system dependencies
-sudo apt install ffmpeg  # For MP4 processing
-
-# Run examples
-python3 lib/search_examples.py
+python -m cli.main list-campaigns
+python -m cli.main list-flights --campaign-id "CAMPAIGN-ID"
+python -m cli.main flight-details --flight-id "FLIGHT-ID"
 ```
 
-### Basic Usage
+### Search by text or sensor configuration
+
 ```bash
-# Ingest campaign data
-python3 campaign_db.py ingest "campaign_folder"
-
-# Search and explore
-python3 campaign_db.py list-campaigns
-python3 campaign_db.py search --query "field"
+python -m cli.main search --query "field"
+python -m cli.main search --flight --query "pilot"
+python -m cli.main search --sensor-search --lidar-present
 ```
 
-### Python Integration
-```python
-from lib import search_images, search_rosbags
-from campaign_db import CampaignDB
+### Parse a supported file
 
-# Initialize and search
-db = CampaignDB()
-images = search_images(h20t_orientation="Horizontal")
+```bash
+python -m cli.main parse path/to/image.jpg
+python -m cli.main parse path/to/image.tiff
+python -m cli.main parse path/to/data.bag
 ```
 
----
+## Slide 8 - Repository structure
 
-## Slide 14: Project Impact
-
-### For Researchers
-- **Workflow Goal**: Reduce manual effort when organizing and finding campaign data; time savings have not been measured
-- **Enhanced Discovery**: Find relevant data across campaigns
-- **Reproducible Science**: Standardized data organization
-- **Collaboration**: Shared data standards across teams
-
-### For Organizations
-- **Operational Efficiency**: Streamlined data workflows
-- **Cost Reduction**: Reduced storage and processing costs
-- **Compliance**: Automated metadata tracking
-- **Scalability**: Handle growing data volumes
-
-### For the Community
-- **Licensing**: Package metadata declares MIT; check for a repository LICENSE file before redistribution
-- **Documentation**: Comprehensive guides for all users
-- **Extensibility**: Modular architecture for customization
-- **Standards**: Promotes best practices in data management
-
----
-
-## Slide 15: Conclusion
-
-### Project Success
-- **Current Scope**: Campaign and flight organization with supported file metadata workflows
-- **Project Status**: Collaborative university software project with CLI, parser modules, SQLite persistence, and tests
-- **User Interface**: Command-line interface for ingestion, browsing, and search
-- **Extensible**: Modular design for future enhancements
-
-### Key Achievements
-- **Technical Excellence**: High-quality, maintainable code
-- **User Experience**: Intuitive interfaces and comprehensive documentation
-- **Performance**: Large-scale throughput and latency have not been benchmarked
-- **Innovation**: Novel approaches to drone data organization
-
-### Next Steps
-- **Community Engagement**: Open source development and collaboration
-- **Feature Development**: Continued enhancement based on user feedback
-- **Research Integration**: Adoption in scientific and research communities
-- **Standards Development**: Contribution to drone data management standards
-
----
-
-## Slide 16: Questions & Discussion
-
-### Technical Questions
-- Database design and optimization
-- Search algorithm implementation
-- Metadata extraction techniques
-- Performance and scalability
-
-### Usage Questions
-- Installation and setup
-- Data ingestion workflows
-- Search and query strategies
-- Integration with existing systems
-
-### Future Development
-- Feature requests and enhancements
-- Collaboration opportunities
-- Research applications
-- Community contributions
-
----
-
-**Thank you for your attention!**
-
-**Contact Information:**
-- Repository: [Git Repository URL]
-- Documentation: [Documentation URL]
-- Issues: [Issue Tracker URL]
-
----
-
-## Additional Technical Details
-
-### Project Structure
-```
+```text
 garrulus-dataset-organiser/
-├── cli/                    # Command-line interface
-│   ├── __init__.py
+├── campaign_db.py
+├── campaign_db.db
+├── cli/
 │   └── main.py
-├── lib/                    # Python search library
-│   ├── __init__.py
-│   ├── search_engine.py
-│   ├── data_types.py
-│   └── search_examples.py
-├── parser/                 # Metadata parsers
-│   ├── __init__.py
+├── parser/
 │   ├── jpeg_parser.py
 │   ├── tiff_parser.py
-│   └── mp4_parser.py
-├── garrulus_dataset_organiser/  # Core system
-│   └── core/
-│       ├── __init__.py
-│       ├── database.py
-│       └── parsers/
-├── tests/                  # Test suite
-├── docs/                   # Documentation
-├── campaign_db.py         # Main database interface
-├── requirements.txt       # Python dependencies
-├── pyproject.toml        # Modern Python packaging
-└── README.md             # Project documentation
+│   ├── mp4_parser.py
+│   └── bag_parser.py
+├── tests/
+│   ├── cli/
+│   └── parsers/
+├── test_files/
+├── docs/
+│   ├── README.md
+│   └── architecture.md
+├── requirements.txt
+├── pyproject.toml
+├── setup.py
+└── .gitlab-ci.yml
 ```
 
-### Key Dependencies
-```txt
-# Core dependencies
-Pillow>=9.0.0          # Image processing
-tifffile>=2022.5.4     # TIFF file handling
-rosbag>=1.15.0         # ROS bag processing
-PyYAML>=6.0            # YAML parsing
-exifread>=2.3.0        # EXIF metadata extraction
+## Slide 9 - Tests and continuous integration
 
-# External system dependencies
-# ffmpeg (for ffprobe) - install via system package manager
-# ROS 1 (for rosbag processing) - install via ROS installation
+The repository includes pytest test areas for:
+
+- CLI operations and invalid inputs.
+- JPEG metadata parsing.
+- TIFF metadata parsing.
+- MP4 parser behavior.
+- ROS 1 bag parser behavior, including mocked cases when ROS libraries are unavailable.
+
+Run the suite with:
+
+```bash
+python -m pytest tests/ --tb=short
 ```
 
-### Database Schema Details
-```sql
--- Campaigns table
-CREATE TABLE campaigns (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    description TEXT,
-    date_created TEXT,
-    date_modified TEXT
-);
+The `clean_test_db` fixture uses a pytest temporary working directory so CLI subprocess tests do not write to the tracked root-level sample database.
 
--- Flights table
-CREATE TABLE flights (
-    id TEXT PRIMARY KEY,
-    campaign_id TEXT NOT NULL,
-    flight_name TEXT NOT NULL,
-    flight_type TEXT,
-    flight_number TEXT,
-    pilot TEXT,
-    date TEXT,
-    FOREIGN KEY (campaign_id) REFERENCES campaigns (id)
-);
+The repository uses GitLab CI in `.gitlab-ci.yml`. The current pipeline job runs pytest but sets `allow_failure: true`, so a failing job does not block the pipeline. There is no GitHub Actions workflow in the current repository.
 
--- Images table
-CREATE TABLE images (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    flight_id TEXT NOT NULL,
-    file_path TEXT NOT NULL,
-    file_name TEXT NOT NULL,
-    file_type TEXT NOT NULL,
-    file_size INTEGER,
-    camera_type TEXT,
-    camera_make TEXT,
-    camera_model TEXT,
-    width INTEGER,
-    height INTEGER,
-    bands TEXT,
-    metadata TEXT,
-    date_taken TEXT,
-    tags TEXT,
-    description TEXT,
-    date_added TEXT,
-    FOREIGN KEY (flight_id) REFERENCES flights (id)
-);
+## Slide 10 - Environment and current limitations
 
--- ROS bags table
-CREATE TABLE rosbags (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    flight_id TEXT NOT NULL,
-    file_path TEXT NOT NULL,
-    file_name TEXT NOT NULL,
-    file_size INTEGER,
-    topics TEXT,
-    duration REAL,
-    message_count INTEGER,
-    metadata TEXT,
-    date_added TEXT,
-    FOREIGN KEY (flight_id) REFERENCES flights (id)
-);
-```
+- ROS 1 libraries are needed for full ROS bag metadata extraction.
+- MP4 metadata parsing depends on `ffprobe`, and the MP4 parser is not integrated into current CLI or campaign-ingestion extension dispatch.
+- The package configuration lists a `lib` package that is not present in the tracked repository tree. Validate package builds and the declared console-script entry point before relying on installation through packaging metadata.
+- Performance, memory, throughput, compression, and search-latency benchmarks are not included in the repository.
+- Test coverage percentage has not been verified.
+- Package metadata declares an MIT license; verify a corresponding LICENSE file and ownership permissions before redistribution.
 
-### Search Examples
-```python
-# Basic image search
-images = search_images(
-    data_types=["image"],
-    date_from="2024-10-01",
-    date_to="2024-10-31"
-)
+## Slide 11 - Potential applications
 
-# H20T camera search
-h20t_images = search_images(
-    h20t_orientation="Horizontal",
-    sensors=["h20t-wide", "h20t-zoom"]
-)
+The data model and search functions are relevant to workflows such as:
 
-# ROS bag search
-sensor_data = search_rosbags(
-    sensors=["IMU", "lidar", "multispectral"],
-    time_from="12:00",
-    time_to="18:00"
-)
+- Finding imagery collected by a particular flight or camera configuration.
+- Locating ROS bag records with selected sensor availability.
+- Keeping flight context attached to images and sensor files.
+- Reviewing datasets across multiple research campaigns.
 
-# Cross-data-type search
-all_files = search_files(
-    date_from="2024-01-20",
-    date_to="2025-01-20",
-    h20t_orientation="Horizontal"
-)
-```
+These are intended use cases; no quantified operational time savings or production deployment is claimed.
 
-### Performance Benchmarks
-- **File Processing**: Not benchmarked
-- **Database Queries**: Sub-second response times
-- **Memory Usage**: <100MB for typical datasets
-- **Storage Efficiency**: No compression ratio has been measured
-- **Search Speed**: No query-latency benchmark is available
+## Slide 12 - Future development
 
-### Quality Metrics
-- **Code Coverage**: Not measured; the repository contains pytest tests
-- **Documentation**: README, developer guide, architecture notes, and test guidance are included
-- **Error Handling**: Graceful failure recovery
-- **User Experience**: Intuitive command-line interface
-- **Maintainability**: Modular, well-documented code
+Potential improvements include:
+
+1. Integrate MP4 parsing into campaign ingestion and CLI file handling.
+2. Keep test databases and all destructive test state in temporary locations.
+3. Make CI fail when tests fail and remove runner-specific assumptions.
+4. Resolve the packaging configuration and provide a verified installation path.
+5. Add measured performance benchmarks and reproducible test coverage reports.
+6. Review tracked sample database and flight metadata for privacy before public distribution.
+7. Add a small end-to-end demo with safe, redistributable sample data.
 
 ---
 
-*This presentation provides a comprehensive overview of the Garrulus Dataset Organiser project, showcasing its technical capabilities, real-world applications, and team contributions.*
+## Project links
 
-
----
-
-## Verified Repository Notes
-
-These notes reflect the current GitHub repository rather than historical design targets.
-
-- The project stores campaign, flight, image, and ROS bag records in SQLite.
-- The CLI and folder-ingestion routes currently handle JPEG, TIFF, and ROS 1 bag extensions. An MP4 parser module exists, but MP4 is not wired into the current CLI or campaign-ingestion extension dispatch.
-- ROS 1 bag processing requires a compatible ROS 1 environment. MP4 metadata parsing requires FFmpeg's `ffprobe` executable.
-- The repository contains a GitLab CI job, not a GitHub Actions workflow. The current CI job permits failure.
-- The test fixture in `tests/conftest.py` removes and recreates the tracked root-level `campaign_db.db`. Back up that file before running tests; test isolation should be improved in a future code change.
-- Performance figures, throughput, memory use, compression ratios, and test coverage percentages are not claimed here because no supporting benchmark or coverage report is included in the repository.
-- The package metadata declares an MIT license, but confirm a corresponding LICENSE file and ownership permissions before distributing the project.
+- [Repository](https://github.com/Tonmoy60/garrulus-dataset-organiser)
+- [README and setup guide](README.md)
+- [Architecture diagrams](docs/architecture.md)
+- [Developer documentation](docs/README.md)
+- [Tests](tests/)
