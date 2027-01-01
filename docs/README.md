@@ -107,7 +107,7 @@ python -m pytest tests/parsers/
 python -m pytest tests/cli/
 ```
 
-Important: the `clean_test_db` fixture in `tests/conftest.py` removes and recreates the root-level `campaign_db.db`. The file is tracked, so back it up before running tests that use this fixture. Some CLI tests refer to a `test_files/` directory and skip those cases when sample files are missing.
+The `clean_test_db` fixture in `tests/conftest.py` changes into a pytest temporary directory before initializing the database. CLI subprocess tests inherit that directory, which keeps test database writes out of the tracked root-level `campaign_db.db`. Some CLI tests use the checked-in `test_files/` samples and skip cases when a required sample is absent.
 
 The project has a GitLab CI job in `.gitlab-ci.yml`; it executes pytest but currently uses `allow_failure: true`. There is no GitHub Actions workflow in this repository at present.
 
