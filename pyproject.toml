@@ -61,10 +61,10 @@ docs = [
 garrulus-cli = "cli.main:main"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/garrulus-dataset-organiser"
+Homepage = "https://github.com/Tonmoy60/garrulus-dataset-organiser"
 Documentation = "https://garrulus-dataset-organiser.readthedocs.io/"
-Repository = "https://github.com/yourusername/garrulus-dataset-organiser"
-"Bug Tracker" = "https://github.com/yourusername/garrulus-dataset-organiser/issues"
+Repository = "https://github.com/Tonmoy60/garrulus-dataset-organiser"
+"Bug Tracker" = "https://github.com/Tonmoy60/garrulus-dataset-organiser/issues"
 
 [tool.setuptools]
 packages = ["cli", "lib", "parser"]
