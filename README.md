@@ -1,68 +1,77 @@
 # Garrulus Dataset Organiser
 
-**Organise and search heterogeneous drone campaign data through a Python command-line interface, metadata parsers, and an SQLite database.**
+**A Python and SQLite tool for organizing and searching drone campaign data.**
 
-Garrulus is a team project for managing drone imagery and related flight data. It models information hierarchically as campaigns, flights, and associated files, and extracts metadata from supported media and sensor formats.
+Garrulus models research campaigns, flights, and associated files in a hierarchical database. Its command-line interface supports campaign ingestion, record management, and searches across flight and sensor metadata.
 
 ## Project highlights
 
-- **Campaign and flight organisation:** ingest campaign folders and manage campaign/flight records.
-- **Metadata extraction:** parser modules for JPEG, TIFF, MP4, and ROS bag files.
-- **SQLite persistence:** store campaign, flight, file, and extracted metadata records.
-- **Command-line workflows:** ingest, list, search, inspect, and manage stored records.
-- **Test suite:** parser and CLI test areas, with sample files for testing.
-- **Drone-data context:** sample campaign structure includes DJI H20T and Parrot Sequoia-related data.
+- Organize field campaigns and flights with type-specific flight metadata.
+- Extract metadata from JPEG/EXIF, TIFF, and ROS 1 bag files.
+- Store campaign, flight, image, and ROS bag records in SQLite.
+- Search by campaign, flight, pilot, location, and sensor configuration.
+- Use CLI and parser tests to exercise core workflows.
 
-## Supported formats and dependencies
+## Supported formats
 
-| Data | Project component | Notes |
+| Format | Parser | Current workflow notes |
 |---|---|---|
-| JPEG / JPG | `parser/jpeg_parser.py` | Image metadata / EXIF parsing |
-| TIFF / TIF | `parser/tiff_parser.py` | TIFF and multispectral metadata |
-| MP4 | `parser/mp4_parser.py` | Video metadata; FFmpeg/ffprobe is documented as an external dependency |
-| ROS 1 bag | `parser/bag_parser.py` | Requires a ROS 1 environment for full bag processing |
-| YAML | Campaign metadata handling | Used by the campaign database workflow |
+| JPEG / JPG | `parser/jpeg_parser.py` | Supported by file parsing, adding files, and campaign ingestion |
+| TIFF / TIF | `parser/tiff_parser.py` | Supported by file parsing, adding files, and campaign ingestion |
+| ROS 1 bag | `parser/bag_parser.py` | Supported by file parsing, adding files, and campaign ingestion; requires a compatible ROS 1 environment for full metadata extraction |
+| MP4 | `parser/mp4_parser.py` | Parser module uses external `ffprobe`; current CLI parse/add and campaign ingestion dispatch do not include `.mp4` |
+| YAML | Campaign metadata workflow | Used for flight configuration and sensor metadata |
 
-Core Python dependencies are listed in `requirements.txt`. The package metadata in `pyproject.toml` also defines optional development, documentation, and ROS extras. Review those files when setting up a specific environment.
+Python dependencies are listed in `requirements.txt`. FFmpeg/`ffprobe` and ROS 1 are external system dependencies for the related parsers.
 
 ## Architecture
 
-```text
-Campaign folders
-      |
-      v
-Campaign database / ingestion workflow
-      |
-      +----> File-type parsers
-      |         +-- JPEG / EXIF
-      |         +-- TIFF
-      |         +-- MP4
-      |         +-- ROS 1 bag
-      |
-      v
-SQLite database
-      |
-      v
-CLI queries and record inspection
+Garrulus uses a campaign-first ingestion flow, with the CLI calling the database layer and format-specific parsers. GitHub renders the Mermaid diagrams below directly in this README.
+
+```mermaid
+flowchart TD
+    A["Campaign directory"] --> B["CLI: ingest"]
+    B --> C["CampaignDB ingestion workflow"]
+    C --> D["Campaign and flight metadata"]
+    C --> E["Discover supported files"]
+    E --> F["JPEG / EXIF parser"]
+    E --> G["TIFF parser"]
+    E --> H["ROS 1 bag parser"]
+    E -. "Parser module only; not wired into current CLI ingestion" .-> I["MP4 parser"]
+    D --> J[("SQLite database")]
+    F --> J
+    G --> J
+    H --> J
+    J --> K["CLI queries and record inspection"]
 ```
 
-The main components are:
+For the database relationships and module responsibilities, see [Architecture](docs/architecture.md).
 
-| Path | Responsibility |
-|---|---|
-| `campaign_db.py` | Campaign database, ingestion and database operations |
-| `cli/main.py` | Command-line interface |
-| `parser/base_parser.py` | Shared parser base |
-| `parser/jpeg_parser.py` | JPEG metadata parser |
-| `parser/tiff_parser.py` | TIFF metadata parser |
-| `parser/mp4_parser.py` | MP4 metadata parser |
-| `parser/bag_parser.py` | ROS bag metadata parser |
-| `tests/` | CLI and parser test suite |
-| `test_files/` | Parser test/sample files |
-| `docs/README.md` | Additional project documentation |
-| `PROJECT_PRESENTATION.md` | Project presentation and architecture overview |
-| `pyproject.toml`, `setup.py` | Python package/build configuration |
-| `.gitlab-ci.yml` | GitLab CI test pipeline configuration |
+## Repository structure
+
+```text
+garrulus-dataset-organiser/
+├── campaign_db.py              # SQLite schema, ingestion and query operations
+├── campaign_db.db              # Tracked sample database; use caution before tests
+├── cli/
+│   └── main.py                 # Command-line interface
+├── parser/
+│   ├── jpeg_parser.py
+│   ├── tiff_parser.py
+│   ├── mp4_parser.py
+│   └── bag_parser.py
+├── tests/
+│   ├── cli/
+│   └── parsers/
+├── docs/
+│   ├── README.md
+│   └── architecture.md
+├── 2024-10-14_field-D-example/ # Example campaign data
+├── requirements.txt
+├── pyproject.toml
+├── setup.py
+└── .gitlab-ci.yml
+```
 
 ## Getting started
 
@@ -73,75 +82,57 @@ git clone https://github.com/Tonmoy60/garrulus-dataset-organiser.git
 cd garrulus-dataset-organiser
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
-**Linux / macOS:**
+**Linux / macOS**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Python dependencies
+### 3. Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Some capabilities require external system software:
-
-- **ROS bag parsing:** the project documentation identifies ROS 1 as a prerequisite. Install and source a compatible ROS 1 environment separately.
-- **MP4 metadata:** install FFmpeg so that `ffprobe` is available on your PATH.
-
-The repository also contains `pyproject.toml` and `setup.py` for package installation. The CLI entry point is declared as `garrulus-cli`; if you install the package, use the package configuration appropriate to your environment.
+For MP4 metadata extraction, install FFmpeg so that `ffprobe` is available on your PATH. Full ROS bag processing requires a compatible ROS 1 installation and environment.
 
 ## CLI usage
 
-The CLI is implemented in `cli/main.py`. Run it from the repository root with:
+Run commands from the repository root.
+
+### Show help
 
 ```bash
 python -m cli.main --help
+python -m cli.main help search
 ```
 
-### Ingest a campaign folder
+### Ingest an example campaign
 
 ```bash
 python -m cli.main ingest "2024-10-14_field-D-example"
 ```
 
-Optional tags and description can be supplied:
-
-```bash
-python -m cli.main ingest "2024-10-14_field-D-example" --tags "field-survey,drone" --description "Example field campaign"
-```
-
-### List campaigns
+### List campaigns and flights
 
 ```bash
 python -m cli.main list-campaigns
-```
-
-### List flights for a campaign
-
-```bash
 python -m cli.main list-flights --campaign-id "CAMPAIGN-ID"
-```
-
-### Inspect a flight
-
-```bash
 python -m cli.main flight-details --flight-id "FLIGHT-ID"
 ```
 
-### Search stored records
+### Search records
 
 ```bash
 python -m cli.main search --query "field"
@@ -149,54 +140,55 @@ python -m cli.main search --flight --query "pilot"
 python -m cli.main search --sensor-search --lidar-present
 ```
 
-For all available options, run `python -m cli.main help` or `python -m cli.main help search`.
+### Parse a supported file
 
-## Run the tests
+```bash
+python -m cli.main parse path/to/image.jpg
+python -m cli.main parse path/to/image.tiff
+python -m cli.main parse path/to/sensor-data.bag
+```
 
-Install the development test dependency if it is not already available:
+## Tests
+
+Install the test runner if needed:
 
 ```bash
 python -m pip install pytest pytest-cov
 ```
 
-Run the test suite:
+Run the tests:
 
 ```bash
 python -m pytest tests/ --tb=short
-```
-
-Run parser tests or CLI tests separately:
-
-```bash
 python -m pytest tests/parsers/
 python -m pytest tests/cli/
 ```
 
-The repository contains test directories for these areas. Test results should be generated in the environment where the project is run; no current pass count or coverage percentage is claimed here.
+**Database safety warning:** `tests/conftest.py` defines a `clean_test_db` fixture that deletes and recreates the root-level `campaign_db.db`. That database is tracked in this repository, and the CLI tests use this fixture. Back up the database before running those tests; the safer long-term fix is to move test databases to temporary paths.
 
-## Sample data
+Some CLI tests refer to a `test_files/` directory and skip when their sample files are absent. No test pass count or coverage percentage is claimed here.
 
-The repository includes an example campaign under `2024-10-14_field-D-example/` and parser samples under `test_files/`. These help illustrate the expected input formats and support local testing.
+## CI
 
-The root-level `campaign_db.db` is a tracked SQLite database file. Treat it as project/sample state: back it up before running operations that modify records, and avoid committing private or sensitive flight metadata.
+The repository includes a GitLab CI configuration in `.gitlab-ci.yml`. It runs pytest, but the job currently sets `allow_failure: true`, so a failed test job does not fail the pipeline. There is no GitHub Actions workflow in the current repository.
+
+## Limitations and setup notes
+
+- ROS 1 libraries are required for full ROS bag metadata extraction.
+- MP4 parsing depends on `ffprobe`; the current CLI and campaign ingestion extension filters do not route MP4 files to that parser.
+- The packaging metadata in `pyproject.toml` lists a `lib` package that is not present in the tracked repository tree. Validate package installation before relying on the declared console-script entry point; running the CLI as `python -m cli.main` from the repository root is the documented route here.
+- The root-level SQLite database is tracked. Review its records and the sample campaign metadata for private flight details before sharing or redistributing copies.
 
 ## Project documentation
 
-- [Additional documentation](docs/README.md)
+- [Developer documentation](docs/README.md)
+- [Architecture and database relationships](docs/architecture.md)
 - [Project presentation](PROJECT_PRESENTATION.md)
-- [Python package configuration](pyproject.toml)
 - [Test guidance](tests/README.md)
 
-## Known environment considerations
+## Team project context
 
-- ROS 1 bag support depends on a compatible ROS 1 installation and its Python libraries.
-- MP4 metadata extraction depends on the external `ffprobe` executable.
-- The CI configuration in this repository is GitLab CI (`.gitlab-ci.yml`); it is not a GitHub Actions workflow.
-- Some package metadata still contains placeholder `yourusername` URLs. The GitHub repository URL is `https://github.com/Tonmoy60/garrulus-dataset-organiser`.
-
-## Project context
-
-Garrulus was developed as a collaborative university project around drone-data organisation and metadata management. The repository retains the original project code, examples, tests, and presentation materials.
+Garrulus was developed as a collaborative university project around drone-data organization and metadata management. Existing source code, examples, tests, and team presentation materials are retained.
 
 ---
 
