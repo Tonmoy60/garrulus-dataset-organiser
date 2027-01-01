@@ -21,7 +21,7 @@ setup(
     long_description_content_type="text/markdown",
     author="Garrulus Dataset Organiser Team",
     author_email="contact@garrulus-dataset-organiser.com",
-    url="https://github.com/yourusername/garrulus-dataset-organiser",
+    url="https://github.com/Tonmoy60/garrulus-dataset-organiser",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",
@@ -78,8 +78,8 @@ setup(
         "campaign", "flight", "parsing", "exif", "tiff"
     ],
     project_urls={
-        "Bug Reports": "https://github.com/yourusername/garrulus-dataset-organiser/issues",
-        "Source": "https://github.com/yourusername/garrulus-dataset-organiser",
+        "Bug Reports": "https://github.com/Tonmoy60/garrulus-dataset-organiser/issues",
+        "Source": "https://github.com/Tonmoy60/garrulus-dataset-organiser",
         "Documentation": "https://garrulus-dataset-organiser.readthedocs.io/",
     },
 )
