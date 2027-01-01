@@ -1,227 +1,203 @@
 # Garrulus Dataset Organiser
 
-A comprehensive drone dataset management system that handles multiple flight types (MUAS, Mavic2, Sequoia UAS) with hierarchical organization, advanced search capabilities, and comprehensive metadata extraction.
+**Organise and search heterogeneous drone campaign data through a Python command-line interface, metadata parsers, and an SQLite database.**
 
-## 🚀 Features
+Garrulus is a team project for managing drone imagery and related flight data. It models information hierarchically as campaigns, flights, and associated files, and extracts metadata from supported media and sensor formats.
 
-### Core Functionality
-- **Hierarchical Organization**: Campaigns → Flights → Data (Images, ROS Bags, Metadata)
-- **Multiple Flight Types**: Support for MUAS, Mavic2, and Sequoia UAS flights
-- **Advanced Search Library**: Python library for complex dataset queries
-- **Comprehensive Metadata Extraction**: 
-  - EXIF data from images
-  - ROS 1 bag file metadata (duration, topics, sensor types, message counts)
-  - Multispectral camera data
-- **Type-Specific Data Storage**: Separate tables for each flight type with exact YAML schema mapping
-- **Dual Interface**: CLI and Python library for different use cases
+## Project highlights
 
-### Supported Data Types
-- **Images**: JPEG (DJI H20T), TIFF (Parrot Sequoia multispectral)
-- **Videos**: MP4 files
-- **Sensor Data**: ROS 1 bag files
-- **Metadata**: YAML files
+- **Campaign and flight organisation:** ingest campaign folders and manage campaign/flight records.
+- **Metadata extraction:** parser modules for JPEG, TIFF, MP4, and ROS bag files.
+- **SQLite persistence:** store campaign, flight, file, and extracted metadata records.
+- **Command-line workflows:** ingest, list, search, inspect, and manage stored records.
+- **Test suite:** parser and CLI test areas, with sample files for testing.
+- **Drone-data context:** sample campaign structure includes DJI H20T and Parrot Sequoia-related data.
 
-### Camera Support
-- **DJI H20T**: RGB camera with zoom capabilities
-- **Parrot Sequoia**: Multispectral camera (RED, GREEN, NIR, REG bands)
-- **Generic**: Support for other camera types via metadata extraction
+## Supported formats and dependencies
 
-## Installation
+| Data | Project component | Notes |
+|---|---|---|
+| JPEG / JPG | `parser/jpeg_parser.py` | Image metadata / EXIF parsing |
+| TIFF / TIF | `parser/tiff_parser.py` | TIFF and multispectral metadata |
+| MP4 | `parser/mp4_parser.py` | Video metadata; FFmpeg/ffprobe is documented as an external dependency |
+| ROS 1 bag | `parser/bag_parser.py` | Requires a ROS 1 environment for full bag processing |
+| YAML | Campaign metadata handling | Used by the campaign database workflow |
 
-1. **Clone the repository:**
+Core Python dependencies are listed in `requirements.txt`. The package metadata in `pyproject.toml` also defines optional development, documentation, and ROS extras. Review those files when setting up a specific environment.
+
+## Architecture
+
+```text
+Campaign folders
+      |
+      v
+Campaign database / ingestion workflow
+      |
+      +----> File-type parsers
+      |         +-- JPEG / EXIF
+      |         +-- TIFF
+      |         +-- MP4
+      |         +-- ROS 1 bag
+      |
+      v
+SQLite database
+      |
+      v
+CLI queries and record inspection
+```
+
+The main components are:
+
+| Path | Responsibility |
+|---|---|
+| `campaign_db.py` | Campaign database, ingestion and database operations |
+| `cli/main.py` | Command-line interface |
+| `parser/base_parser.py` | Shared parser base |
+| `parser/jpeg_parser.py` | JPEG metadata parser |
+| `parser/tiff_parser.py` | TIFF metadata parser |
+| `parser/mp4_parser.py` | MP4 metadata parser |
+| `parser/bag_parser.py` | ROS bag metadata parser |
+| `tests/` | CLI and parser test suite |
+| `test_files/` | Parser test/sample files |
+| `docs/README.md` | Additional project documentation |
+| `PROJECT_PRESENTATION.md` | Project presentation and architecture overview |
+| `pyproject.toml`, `setup.py` | Python package/build configuration |
+| `.gitlab-ci.yml` | GitLab CI test pipeline configuration |
+
+## Getting started
+
+### 1. Clone the repository
+
 ```bash
-git clone git@git.inf.h-brs.de:sdp-ss2025/brennan/garrulus-dataset-organiser.git
+git clone https://github.com/Tonmoy60/garrulus-dataset-organiser.git
 cd garrulus-dataset-organiser
 ```
 
-2. **Install dependencies:**
-```bash
-pip install -r requirements.txt
-```
+### 2. Create a virtual environment
 
-
-
-
-
-## Quick Start
-
-### Using the CLI Interface
-
-**Ingest a campaign:**
-```bash
-python3 campaign_db.py ingest "2024-10-14_field-D-example"
-```
-
-**List campaigns:**
-```bash
-python3 campaign_db.py list-campaigns
-```
-
-**Get flight details:**
-```bash
-python3 campaign_db.py flight-details --flight-id "FLIGHT-ID"
-```
-
-### Using the Python Search Library
-
-```python
-from lib import search_images, search_rosbags, search_files
-
-# Find all images
-images = search_images()
-
-# Search images with specific criteria
-h20t_images = search_images(h20t_orientation='Horizontal')
-
-# Search ROS bags with sensors
-rosbags = search_rosbags(sensors=['IMU', 'lidar'])
-
-# Cross-data-type search
-all_files = search_files(h20t_orientation='Horizontal')
-```
-
-**Run comprehensive search examples:**
-```bash
-python3 lib/search_examples.py
-```
-
-## Advanced Search Examples
-
-**List campaigns:**
-```bash
-python3 campaign_db.py list-campaigns
-```
-
-**Search flights:**
-```bash
-python3 campaign_db.py list-flights --flight-type "muas"
-```
-
-**Python library searches:**
-```python
-from lib import search_images, search_rosbags, search_files
-
-# Search images
-images = search_images(h20t_orientation="Horizontal")
-
-# Search ROS bags
-rosbags = search_rosbags(sensors=["IMU", "lidar"])
-
-# Search all files
-files = search_files(date_from="2024-10-14", date_to="2024-10-14")
-```
-
-## Project Structure
-
-```
-garrulus-dataset-organiser/
-├── Core System
-│   ├── campaign_db.py          # Main database management
-│   ├── campaign_db.db          # SQLite database
-│
-├── Python Search Library
-│   └── lib/
-│       ├── search_engine.py    # Core search functionality
-│       ├── data_types.py       # Data type definitions & enums
-│       ├── search_examples.py  # Comprehensive usage examples
-│       └── README.md           # Library documentation
-│
-├── File Parsers
-│   └── parser/
-│       ├── base_parser.py      # Abstract base parser class
-│       ├── jpeg_parser.py      # JPEG/EXIF metadata extraction
-│       ├── tiff_parser.py      # TIFF multispectral metadata
-│       ├── mp4_parser.py       # MP4 video metadata
-│       └── bag_parser.py       # ROS bag file metadata
-│
-├── CLI Interface
-│   └── cli/
-│       └── main.py             # Command-line interface
-│
-├── Test Suite
-│   └── tests/
-│       ├── cli/                # CLI functionality tests
-│       └── parsers/            # Parser validation tests
-│
-├── Sample Data
-│   ├── 2024-10-14_field-D-example/  # drone campaign data
-│      └── drone-imagery/
-│          ├── flight_m300_8_default-altitude-30m/
-│          │   ├── dji-h20t/        # DJI H20T images
-│          │   ├── parrot-sequoia/  # Multispectral TIFF files
-│          │   └── rosbags/         # ROS bag files
-│          ├── flight_mavic-2-pro_41_gcp_search/
-│          └── flight_suas_5_first-test/
-│   
-│
-└── Configuration
-├── requirements.txt        # Python dependencies
-    ├── setup.py               # Package setup
-    ├── .gitlab-ci.yml         # CI/CD pipeline
-```
-
-## Database Schema
-
-The system creates type-specific tables that exactly mirror your YAML schemas:
-
-- **campaigns**: Root level campaign information
-- **flights**: Common flight information for all types
-- **muas_flight_data**: MUAS-specific flight data
-- **mavic2_flight_data**: Mavic2-specific flight data  
-- **seeding_uas_flight_data**: Sequoia UAS-specific flight data
-- **images**: All image files with extracted metadata
-- **rosbags**: All ROS bag files with extracted metadata
-
-
-### Data Classification
-- **Data Types**: IMAGE, VIDEO, ROSBAG, METADATA, FLIGHT_DATA, CAMPAIGN_DATA
-- **File Types**: JPEG, TIFF, MP4, BAG, YAML
-- **Sensor Types**: RGB_CAMERA, THERMAL_CAMERA, MULTISPECTRAL_CAMERA, LIDAR, IMU, GPS, etc.
-
-##  Testing
-
-The project includes a comprehensive test suite with 31 tests:
+**Linux / macOS:**
 
 ```bash
-# Run all tests
-python3 -m pytest tests/ --tb=short --maxfail=5
-
-# Run specific test categories
-python3 -m pytest tests/parsers/  # Parser tests
-python3 -m pytest tests/cli/      # CLI tests
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-##  CI/CD Pipeline
+**Windows PowerShell:**
 
-The project includes a GitLab CI/CD pipeline that:
-- Runs on Python 3.10
-- Installs all dependencies
-- Executes the complete test suite
-- Validates code quality
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-## ROS Bag Processing
+### 3. Install Python dependencies
 
-**Note**: ROS bag processing requires ROS 1 installation. The system gracefully handles missing ROS 1 libraries and will skip bag file processing if not available.
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
+Some capabilities require external system software:
 
-## Troubleshooting
+- **ROS bag parsing:** the project documentation identifies ROS 1 as a prerequisite. Install and source a compatible ROS 1 environment separately.
+- **MP4 metadata:** install FFmpeg so that `ffprobe` is available on your PATH.
 
-### ROS Bag Processing Issues
-If you encounter import errors related to ROS libraries:
-1. **Expected behavior**: ROS bag processing requires ROS 1 installation
-2. **System handles gracefully**: Other functionality (images, database) works normally
-3. **Install ROS 1**: For full functionality, install ROS 1 packages separately
+The repository also contains `pyproject.toml` and `setup.py` for package installation. The CLI entry point is declared as `garrulus-cli`; if you install the package, use the package configuration appropriate to your environment.
 
-### File Format Warnings
-Some "File format not recognized" warnings are normal and don't affect functionality. The system gracefully handles files it can't parse and continues processing.
+## CLI usage
 
+The CLI is implemented in `cli/main.py`. Run it from the repository root with:
 
-## 🤝 Contribution
+```bash
+python -m cli.main --help
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test your changes
-5. Submit a pull request
+### Ingest a campaign folder
+
+```bash
+python -m cli.main ingest "2024-10-14_field-D-example"
+```
+
+Optional tags and description can be supplied:
+
+```bash
+python -m cli.main ingest "2024-10-14_field-D-example" --tags "field-survey,drone" --description "Example field campaign"
+```
+
+### List campaigns
+
+```bash
+python -m cli.main list-campaigns
+```
+
+### List flights for a campaign
+
+```bash
+python -m cli.main list-flights --campaign-id "CAMPAIGN-ID"
+```
+
+### Inspect a flight
+
+```bash
+python -m cli.main flight-details --flight-id "FLIGHT-ID"
+```
+
+### Search stored records
+
+```bash
+python -m cli.main search --query "field"
+python -m cli.main search --flight --query "pilot"
+python -m cli.main search --sensor-search --lidar-present
+```
+
+For all available options, run `python -m cli.main help` or `python -m cli.main help search`.
+
+## Run the tests
+
+Install the development test dependency if it is not already available:
+
+```bash
+python -m pip install pytest pytest-cov
+```
+
+Run the test suite:
+
+```bash
+python -m pytest tests/ --tb=short
+```
+
+Run parser tests or CLI tests separately:
+
+```bash
+python -m pytest tests/parsers/
+python -m pytest tests/cli/
+```
+
+The repository contains test directories for these areas. Test results should be generated in the environment where the project is run; no current pass count or coverage percentage is claimed here.
+
+## Sample data
+
+The repository includes an example campaign under `2024-10-14_field-D-example/` and parser samples under `test_files/`. These help illustrate the expected input formats and support local testing.
+
+The root-level `campaign_db.db` is a tracked SQLite database file. Treat it as project/sample state: back it up before running operations that modify records, and avoid committing private or sensitive flight metadata.
+
+## Project documentation
+
+- [Additional documentation](docs/README.md)
+- [Project presentation](PROJECT_PRESENTATION.md)
+- [Python package configuration](pyproject.toml)
+- [Test guidance](tests/README.md)
+
+## Known environment considerations
+
+- ROS 1 bag support depends on a compatible ROS 1 installation and its Python libraries.
+- MP4 metadata extraction depends on the external `ffprobe` executable.
+- The CI configuration in this repository is GitLab CI (`.gitlab-ci.yml`); it is not a GitHub Actions workflow.
+- Some package metadata still contains placeholder `yourusername` URLs. The GitHub repository URL is `https://github.com/Tonmoy60/garrulus-dataset-organiser`.
+
+## Project context
+
+Garrulus was developed as a collaborative university project around drone-data organisation and metadata management. The repository retains the original project code, examples, tests, and presentation materials.
 
 ---
+
+**Repository:** [Tonmoy60/garrulus-dataset-organiser](https://github.com/Tonmoy60/garrulus-dataset-organiser)
